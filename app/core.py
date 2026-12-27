@@ -22,7 +22,14 @@ try:
 except ImportError:
     pass
 DATA = ROOT / "data"
-DB_PATH = Path(os.getenv("DATABASE_PATH", str(ROOT / "twiggy.db")))
+# Use temporary writable storage on Vercel.
+# Keep the existing SQLite database locally.
+if os.getenv("VERCEL") == "1":
+    DB_PATH = Path("/tmp/twiggy.db")
+else:
+    DB_PATH = Path(
+        os.getenv("DATABASE_PATH", str(ROOT / "twiggy.db"))
+    )
 TOKEN_SECRET = os.getenv("TOKEN_SECRET", "change-this-secret-before-deploying")
 TOKEN_TTL_SECONDS = 60 * 60 * 24
 CONFIRMATION_TTL_SECONDS = 10 * 60
